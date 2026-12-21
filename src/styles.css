@@ -22,3 +22,9 @@
 .quick-add-card{background:linear-gradient(145deg,#262020,#171717)}
 .search-box:focus-within{border-color:#e58b90;box-shadow:0 0 0 3px #d7192012}
 .search-match-icon{flex:0 0 auto;color:#1d9c68}
+.dashboard-heading{gap:20px}
+.dashboard-heading-actions{display:flex;align-items:center;gap:12px}
+.dashboard-search{width:330px}
+@media(max-width:1050px){.dashboard-search{width:260px}}
+@media(max-width:760px){.dashboard-heading{flex-wrap:wrap}.dashboard-heading-actions{width:100%}.dashboard-search{width:auto;flex:1}}
+@media(max-width:520px){.dashboard-heading{flex-direction:column}.dashboard-heading-actions{gap:8px}.dashboard-heading-actions .button{height:35px;padding:0 9px;font-size:10px;white-space:nowrap;margin:0}.dashboard-search{min-width:0}}
