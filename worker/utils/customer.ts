@@ -11,6 +11,6 @@ export function validate(body: unknown): { value?: CustomerInput; errors?: Recor
   if (!name) errors.name = 'Customer name is required.'; else if (name.length > 150) errors.name = 'Name must be 150 characters or fewer.';
   if (!address) errors.address = 'Address is required.';
   const phone = typeof item.phone === 'string' ? normalizePhone(item.phone) : null;
-  if (!phone) errors.phone = 'Enter a valid Sri Lankan or international phone number.';
+  if (!phone) errors.phone = 'Enter a valid 10-digit Sri Lankan phone number (for example, 0771234567).';
   return Object.keys(errors).length ? { errors } : { value: { name, phone: phone!, address } };
 }

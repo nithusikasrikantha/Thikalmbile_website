@@ -7,7 +7,10 @@ type Customer = { id: number; name: string; phone: string; address: string; crea
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: securityHeaders() });
 function securityHeaders(): HeadersInit { return { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' }; }
 const idValue = (raw: string) => /^\d+$/.test(raw) && Number(raw) > 0 ? Number(raw) : null;
-function publicCustomer(row: Customer) { return { ...row, customer_id: `TM${String(row.id).padStart(6, '0')}` }; }
+function publicCustomer(row: Customer) {
+  const phone = /^\+94\d{9}$/.test(row.phone) ? `0${row.phone.slice(3)}` : row.phone;
+  return { ...row, phone, customer_id: `TM${String(row.id).padStart(6, '0')}` };
+}
 function databaseError(error: unknown) {
   const code = (error as { code?: string })?.code;
   if (code === '23505') return json({ error: 'A customer with this phone number already exists.', code: 'DUPLICATE_PHONE' }, 409);
@@ -36,9 +39,10 @@ export default { async fetch(request: Request, env: Env): Promise<Response> {
     }
     if (url.pathname === '/api/customers' && request.method === 'GET') {
       const q = (url.searchParams.get('q') ?? '').trim();
+      const phoneQuery = /^0\d{9}$/.test(q) ? `+94${q.slice(1)}` : q;
       const page = Math.max(1, Number(url.searchParams.get('page')) || 1); const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 10));
-      const matches = q ? await sql`SELECT * FROM customers WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}` : await sql`SELECT * FROM customers ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
-      const counts = q ? await sql`SELECT COUNT(*)::int AS total FROM customers WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`}` : await sql`SELECT COUNT(*)::int AS total FROM customers`;
+      const matches = q ? await sql`SELECT * FROM customers WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} OR phone ILIKE ${`%${phoneQuery}%`} ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}` : await sql`SELECT * FROM customers ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
+      const counts = q ? await sql`SELECT COUNT(*)::int AS total FROM customers WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} OR phone ILIKE ${`%${phoneQuery}%`}` : await sql`SELECT COUNT(*)::int AS total FROM customers`;
       return json({ customers: matches.map(row => publicCustomer(row as Customer)), total: counts[0]?.total ?? 0, page, limit });
     }
     const route = url.pathname.match(/^\/api\/customers\/(\d+)$/);
@@ -48,6 +52,9 @@ export default { async fetch(request: Request, env: Env): Promise<Response> {
       if (request.method === 'PUT') {
         let body: unknown; try { body = await request.json(); } catch { return json({ error: 'Request body must be valid JSON.' }, 400); }
         const checked = validate(body); if (!checked.value) return json({ error: 'Please correct the highlighted fields.', errors: checked.errors }, 422);
+        const legacyPhone = `+94${checked.value.phone.slice(1)}`;
+        const duplicate = await sql`SELECT id FROM customers WHERE id <> ${id} AND (phone = ${checked.value.phone} OR phone = ${legacyPhone}) LIMIT 1`;
+        if (duplicate.length) return json({ error: 'A customer with this phone number already exists.', code: 'DUPLICATE_PHONE' }, 409);
         const rows = await sql`UPDATE customers SET name = ${checked.value.name}, phone = ${checked.value.phone}, address = ${checked.value.address}, updated_at = NOW() WHERE id = ${id} RETURNING *`;
         return rows[0] ? json({ customer: publicCustomer(rows[0] as Customer) }) : json({ error: 'Customer not found.' }, 404);
       }
@@ -56,6 +63,9 @@ export default { async fetch(request: Request, env: Env): Promise<Response> {
     if (url.pathname === '/api/customers' && request.method === 'POST') {
       let body: unknown; try { body = await request.json(); } catch { return json({ error: 'Request body must be valid JSON.' }, 400); }
       const checked = validate(body); if (!checked.value) return json({ error: 'Please correct the highlighted fields.', errors: checked.errors }, 422);
+      const legacyPhone = `+94${checked.value.phone.slice(1)}`;
+      const duplicate = await sql`SELECT id FROM customers WHERE phone = ${checked.value.phone} OR phone = ${legacyPhone} LIMIT 1`;
+      if (duplicate.length) return json({ error: 'A customer with this phone number already exists.', code: 'DUPLICATE_PHONE' }, 409);
       const rows = await sql`INSERT INTO customers (name, phone, address) VALUES (${checked.value.name}, ${checked.value.phone}, ${checked.value.address}) RETURNING *`;
       return json({ customer: publicCustomer(rows[0] as Customer) }, 201);
     }

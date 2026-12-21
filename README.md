@@ -88,7 +88,7 @@ Customer records are private. Before making the URL available to staff, open the
 - `PUT /api/customers/:id`
 - `DELETE /api/customers/:id`
 
-Sri Lankan local numbers such as `0771234567` are stored in E.164 form (`+94771234567`). International numbers are accepted in E.164 form. Database uniqueness is the final authority for duplicate prevention. Displayed IDs are derived from the database primary key (`TM000001`). Dashboard date boundaries and displayed timestamps use `Asia/Colombo`.
+Phone numbers must be entered as exactly 10 Sri Lankan local digits, for example `0771234567`. They are stored and displayed in that same local format without a `+94` prefix. Database uniqueness is the final authority for duplicate prevention. Displayed IDs are derived from the database primary key (`TM000001`). Dashboard date boundaries and displayed timestamps use `Asia/Colombo`.
 
 ## Notes
 
