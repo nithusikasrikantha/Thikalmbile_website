@@ -33,3 +33,10 @@ html{zoom:1.06}
 @media(max-width:1050px){.dashboard-search{width:260px}}
 @media(max-width:760px){.dashboard-heading{flex-wrap:wrap}.dashboard-heading-actions{width:100%}.dashboard-search{width:auto;flex:1}}
 @media(max-width:520px){.dashboard-heading{flex-direction:column}.dashboard-heading-actions{gap:8px}.dashboard-heading-actions .button{height:35px;padding:0 9px;font-size:10px;white-space:nowrap;margin:0}.dashboard-search{min-width:0}}
+.dashboard-heading{flex-wrap:wrap}
+.dashboard-heading-actions{width:100%;justify-content:center;margin-top:14px}
+.dashboard-search{width:min(620px,calc(100% - 190px));height:48px}
+.dashboard-search input{font-size:14px}
+.dashboard-heading-actions .button{height:48px;padding:0 20px;font-size:14px}
+@media(max-width:760px){.dashboard-heading-actions{margin-top:12px}.dashboard-search{width:auto;flex:1}}
+@media(max-width:520px){.dashboard-heading-actions .button{height:42px;padding:0 12px;font-size:11px}.dashboard-search{height:42px}.dashboard-search input{font-size:12px}}
