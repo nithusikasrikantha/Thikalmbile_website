@@ -39,11 +39,12 @@ export default { async fetch(request: Request, env: Env): Promise<Response> {
     }
     if (url.pathname === '/api/customers' && request.method === 'GET') {
       const q = (url.searchParams.get('q') ?? '').trim();
-      // Match partial local numbers against both local values (077...) and older +94 values (+9477...).
-      const phoneQuery = /^0\d{0,9}$/.test(q) ? `+94${q.slice(1)}` : q;
+      // Match partial local numbers against both local values (077...) and older +94 values (+9477...), even if they contain separators.
+      const phoneDigits = q.replace(/\D/g, '');
+      const intlPhoneDigits = /^0\d{0,9}$/.test(q) ? `94${q.slice(1)}` : phoneDigits;
       const page = Math.max(1, Number(url.searchParams.get('page')) || 1); const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 10));
-      const matches = q ? await sql`WITH ranked AS (SELECT customers.*, ROW_NUMBER() OVER (ORDER BY id ASC) AS display_number FROM customers) SELECT * FROM ranked WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} OR phone ILIKE ${`%${phoneQuery}%`} ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}` : await sql`WITH ranked AS (SELECT customers.*, ROW_NUMBER() OVER (ORDER BY id ASC) AS display_number FROM customers) SELECT * FROM ranked ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
-      const counts = q ? await sql`SELECT COUNT(*)::int AS total FROM customers WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} OR phone ILIKE ${`%${phoneQuery}%`}` : await sql`SELECT COUNT(*)::int AS total FROM customers`;
+      const matches = q ? await sql`WITH ranked AS (SELECT customers.*, ROW_NUMBER() OVER (ORDER BY id ASC) AS display_number FROM customers) SELECT * FROM ranked WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} OR (${phoneDigits.length > 0} AND regexp_replace(phone, '[^0-9]', '', 'g') ILIKE ${`%${phoneDigits}%`}) OR (${intlPhoneDigits.length > 0} AND regexp_replace(phone, '[^0-9]', '', 'g') ILIKE ${`%${intlPhoneDigits}%`}) ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}` : await sql`WITH ranked AS (SELECT customers.*, ROW_NUMBER() OVER (ORDER BY id ASC) AS display_number FROM customers) SELECT * FROM ranked ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
+      const counts = q ? await sql`SELECT COUNT(*)::int AS total FROM customers WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} OR (${phoneDigits.length > 0} AND regexp_replace(phone, '[^0-9]', '', 'g') ILIKE ${`%${phoneDigits}%`}) OR (${intlPhoneDigits.length > 0} AND regexp_replace(phone, '[^0-9]', '', 'g') ILIKE ${`%${intlPhoneDigits}%`})` : await sql`SELECT COUNT(*)::int AS total FROM customers`;
       return json({ customers: matches.map(row => publicCustomer(row as Customer)), total: counts[0]?.total ?? 0, page, limit });
     }
     const route = url.pathname.match(/^\/api\/customers\/(\d+)$/);
