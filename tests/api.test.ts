@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validate } from '../worker/utils/customer';
-import { normalizePhone } from '../src/utils/phone';
+import { displayPhone, normalizePhone } from '../src/utils/phone';
 
 describe('Sri Lankan local phone validation', () => {
   it('accepts and stores the exact ten-digit local number without +94', () => {
@@ -11,6 +11,10 @@ describe('Sri Lankan local phone validation', () => {
     expect(normalizePhone('07712345678')).toBeNull();
     expect(normalizePhone('077 123 4567')).toBeNull();
     expect(normalizePhone('+94771234567')).toBeNull();
+  });
+  it('displays legacy +94 records as ten local digits', () => {
+    expect(displayPhone('+94779224125')).toBe('0779224125');
+    expect(displayPhone('0779224125')).toBe('0779224125');
   });
   it('validates required fields and trims registration values', () => {
     expect(validate({ name: '  Kasun   Perera ', phone: '0771234567', address: '  Main   Street ' }).value)
