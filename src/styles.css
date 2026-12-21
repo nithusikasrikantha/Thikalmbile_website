@@ -22,6 +22,8 @@
 .quick-add-card{background:linear-gradient(145deg,#262020,#171717)}
 .search-box:focus-within{border-color:#e58b90;box-shadow:0 0 0 3px #d7192012}
 .search-match-icon{flex:0 0 auto;color:#1d9c68}
+.phone-cell{font-size:12px;font-weight:600;color:#343f52}
+html{zoom:1.06}
 .dashboard-heading{gap:20px}
 .dashboard-heading-actions{display:flex;align-items:center;gap:12px}
 .dashboard-search{width:330px}
