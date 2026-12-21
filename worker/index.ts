@@ -39,7 +39,8 @@ export default { async fetch(request: Request, env: Env): Promise<Response> {
     }
     if (url.pathname === '/api/customers' && request.method === 'GET') {
       const q = (url.searchParams.get('q') ?? '').trim();
-      const phoneQuery = /^0\d{9}$/.test(q) ? `+94${q.slice(1)}` : q;
+      // Match partial local numbers against both local values (077...) and older +94 values (+9477...).
+      const phoneQuery = /^0\d{0,9}$/.test(q) ? `+94${q.slice(1)}` : q;
       const page = Math.max(1, Number(url.searchParams.get('page')) || 1); const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 10));
       const matches = q ? await sql`WITH ranked AS (SELECT customers.*, ROW_NUMBER() OVER (ORDER BY id ASC) AS display_number FROM customers) SELECT * FROM ranked WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} OR phone ILIKE ${`%${phoneQuery}%`} ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}` : await sql`WITH ranked AS (SELECT customers.*, ROW_NUMBER() OVER (ORDER BY id ASC) AS display_number FROM customers) SELECT * FROM ranked ORDER BY created_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
       const counts = q ? await sql`SELECT COUNT(*)::int AS total FROM customers WHERE name ILIKE ${`%${q}%`} OR phone ILIKE ${`%${q}%`} OR phone ILIKE ${`%${phoneQuery}%`}` : await sql`SELECT COUNT(*)::int AS total FROM customers`;

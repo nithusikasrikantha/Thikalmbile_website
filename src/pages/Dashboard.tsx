@@ -7,7 +7,7 @@ import type { Customer, Stats } from '../types';
 export function Dashboard() {
  const [stats,setStats]=useState<Stats>({total:0,today:0}); const [rows,setRows]=useState<Customer[]>([]); const [q,setQ]=useState(''); const [query,setQuery]=useState(''); const [busy,setBusy]=useState(true); const [error,setError]=useState('');
  const todayLabel=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',weekday:'long',day:'2-digit',month:'long'}).format(new Date()).toUpperCase();
- useEffect(()=>{const t=setTimeout(()=>setQuery(q.trim()),300);return()=>clearTimeout(t)},[q]);
+ useEffect(()=>{setQuery(q.trim())},[q]);
  const loadStats=()=>customersApi.stats().then(setStats).catch(()=>setError('Could not load dashboard data.')).finally(()=>{});
  useEffect(()=>{loadStats()},[]);
  useEffect(()=>{let active=true;setBusy(true);setError('');const call=query?customersApi.list(query,1,10).then(r=>r.customers):customersApi.today().then(r=>r.customers);call.then(r=>active&&setRows(r)).catch(()=>active&&setError('Unable to load customers. Check the connection and try again.')).finally(()=>active&&setBusy(false));return()=>{active=false}},[query]);
