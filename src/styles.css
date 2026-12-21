@@ -26,6 +26,7 @@
 html{zoom:1.06}
 /* Use black for neutral copy while retaining the light surfaces and borders. */
 .nav-link,.staff-copy b,.staff-copy small,.staff>svg,.page-heading p,.eyebrow,.stat-note,.stat-label,.stat-bottom,.panel-head p,.text-link,.search-box,.search-box input,.search-box input::placeholder,.results-hint,.customer-table th,.customer-table td,.number-col,.row-number,.customer-name,.phone-cell,.phone-cell svg,.date-cell,.time-cell,.panel-foot,.panel-foot a,.empty-state,.empty-state p,.error-state,.breadcrumb,.breadcrumb a,.secure-note,.form-panel-head h2,.form-panel-head p,.field,.field-hint,.privacy-note p,.aside-card h3,.aside-card>p,.aside-card li,.aside-tip p,.directory-total small,.page-controls button,.page-indicator,.modal-head h2,.modal-head p,.phone-prefix,.confirm-modal h2,.confirm-modal>p,.toast,.toast>button{color:#111}
+.customer-name strong{font-size:13px}
 .dashboard-heading{gap:20px}
 .dashboard-heading-actions{display:flex;align-items:center;gap:12px}
 .dashboard-search{width:330px}
